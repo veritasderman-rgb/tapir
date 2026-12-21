@@ -56,7 +56,7 @@ export default function CookieConsent() {
  * Ovladač, kterým jde souhlas kdykoli znovu otevřít a odvolat.
  *
  * Visí v rohu obrazovky, ne v hlavičce: hlavička se na půlce obrazovek
- * (rozcestník, žebříček, admin, obě hry, příručka) vůbec nevykresluje a
+ * (rozcestník, admin, obě hry, příručka) vůbec nevykresluje a
  * odvolat souhlas musí jít odkudkoli. Skryje se, když je lišta otevřená —
  * dvě ovládání téhož vedle sebe nedávají smysl.
  */

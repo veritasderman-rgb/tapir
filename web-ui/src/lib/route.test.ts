@@ -4,8 +4,8 @@ import { parseLocation, buildPath, type Route } from './route';
 
 describe('parseLocation', () => {
   it('prázdný hash → rozcestník', () => {
-    expect(parseLocation('')).toEqual({ screen: 'hub', roomCode: undefined });
-    expect(parseLocation('#/')).toEqual({ screen: 'hub', roomCode: undefined });
+    expect(parseLocation('')).toEqual({ screen: 'hub' });
+    expect(parseLocation('#/')).toEqual({ screen: 'hub' });
   });
 
   it('mapuje slugy na režimy', () => {
@@ -26,11 +26,10 @@ describe('parseLocation', () => {
     expect(buildPath({ screen: 'admin' })).toBe('/admin');
   });
 
-  it('čte ?s= a ?room= z hashe', () => {
-    const r = parseLocation('#/hra/krizovy-stab?s=ABC&room=TAPIR-1');
+  it('čte ?s= z hashe', () => {
+    const r = parseLocation('#/hra/krizovy-stab?s=ABC');
     expect(r.screen).toBe(AppMode.CrisisStaff);
     expect(r.scenarioParam).toBe('ABC');
-    expect(r.roomCode).toBe('TAPIR-1');
   });
 
   it('rozpozná legacy #game= a označí legacy', () => {
@@ -69,8 +68,11 @@ describe('buildPath ↔ parseLocation round-trip', () => {
     expect(parsed.scenarioParam).toBe(scenarioParam);
   });
 
-  it('zachová room kód', () => {
-    const path = buildPath({ screen: AppMode.OsackaHorecka, roomCode: 'TAPIR-7Q2K' });
-    expect(parseLocation('#' + path).roomCode).toBe('TAPIR-7Q2K');
+  it('staré odkazy s místností a žebříčkem nezpůsobí chybu', () => {
+    expect(parseLocation('#/hra/osacka?room=TAPIR-7Q2K')).toEqual({
+      screen: AppMode.OsackaHorecka,
+      scenarioParam: undefined,
+    });
+    expect(parseLocation('#/vysledky/TAPIR-7Q2K')).toEqual({ screen: 'hub' });
   });
 });

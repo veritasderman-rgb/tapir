@@ -71,7 +71,7 @@ export default function AdminScreen() {
             {!showTeacher ? (
               <>
                 <p className="text-xs text-brand-slate leading-snug flex-1">
-                  Tvorba scénářů, spuštění hry pro třídu a generování odkazů.{' '}
+                  Tvorba scénářů a generování odkazů pro studenty.{' '}
                   <span className="font-mono text-[11px] text-gray-400">ucitel / tapir123</span>
                 </p>
                 <button

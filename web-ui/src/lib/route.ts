@@ -18,24 +18,19 @@ import { AppMode } from '@tapir/core';
  *   #/sandbox                  → Odborný režim
  *   #/ucitel                   → Učitelský režim
  *
- * Volitelný `?room=<KÓD>` označuje třídní místnost pro živý leaderboard (F4).
  * Zpětná kompatibilita: staré odkazy `#game=<b64>` / `?game=<b64>` se rozpoznají
  * a normalizují na `#/hra/krizovy-stab?s=<b64>`.
  */
 
-export type Screen = 'hub' | 'leaderboard' | 'admin' | AppMode;
+export type Screen = 'hub' | 'admin' | AppMode;
 
 export interface Route {
   screen: Screen;
   /** Base64 GameScenario pro Krizový štáb (odkaz od učitele). */
   scenarioParam?: string;
-  /** Kód třídní místnosti (?room= u her, /vysledky/<KÓD> u leaderboardu). */
-  roomCode?: string;
   /** True, pokud odkaz pochází ze staré podoby (#game= / ?game=). */
   legacy?: boolean;
 }
-
-const LEADERBOARD_SLUG = 'vysledky';
 
 const SCREEN_TO_SLUG: Record<AppMode, string> = {
   [AppMode.CrisisStaff]: 'hra/krizovy-stab',
@@ -83,26 +78,17 @@ export function parseLocation(rawHash: string, rawSearch = ''): Route {
   const [pathPart, queryPart] = hash.split('?');
   const path = pathPart.replace(/^\/+/, '').replace(/\/+$/, '');
   const query = new URLSearchParams(queryPart ?? '');
-  const roomCode = query.get('room') ?? search.get('room') ?? undefined;
-
-  if (path === '') return { screen: 'hub', roomCode };
+  if (path === '') return { screen: 'hub' };
 
   // ── Admin (Odborný režim + Učitelský režim): #/admin ──
-  if (path === 'admin') return { screen: 'admin', roomCode };
-
-  // ── Leaderboard místnosti: #/vysledky/<KÓD> ──
-  if (path === LEADERBOARD_SLUG || path.startsWith(`${LEADERBOARD_SLUG}/`)) {
-    const code = path.slice(LEADERBOARD_SLUG.length).replace(/^\/+/, '');
-    return { screen: 'leaderboard', roomCode: code || roomCode };
-  }
+  if (path === 'admin') return { screen: 'admin' };
 
   const screen = SLUG_TO_SCREEN[path];
-  if (!screen) return { screen: 'hub', roomCode };
+  if (!screen) return { screen: 'hub' };
 
   return {
     screen,
     scenarioParam: query.get('s') ?? undefined,
-    roomCode,
   };
 }
 
@@ -116,13 +102,9 @@ export function parseRoute(): Route {
 export function buildPath(route: Route): string {
   if (route.screen === 'hub') return '/';
   if (route.screen === 'admin') return '/admin';
-  if (route.screen === 'leaderboard') {
-    return route.roomCode ? `/${LEADERBOARD_SLUG}/${route.roomCode}` : `/${LEADERBOARD_SLUG}`;
-  }
   const slug = SCREEN_TO_SLUG[route.screen];
   const query = new URLSearchParams();
   if (route.scenarioParam) query.set('s', route.scenarioParam);
-  if (route.roomCode) query.set('room', route.roomCode);
   const qs = query.toString();
   return `/${slug}${qs ? `?${qs}` : ''}`;
 }
@@ -133,7 +115,7 @@ export function navigate(route: Route): void {
   window.location.hash = buildPath(route);
 }
 
-/** Vrátí plný sdílitelný odkaz na danou route (pro učitele / QR). */
+/** Vrátí plný sdílitelný odkaz na danou route (pro učitele). */
 export function gameLink(route: Route): string {
   if (typeof window === 'undefined') return '';
   const { origin, pathname } = window.location;

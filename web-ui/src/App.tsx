@@ -19,8 +19,6 @@ import AssumptionsInspector from './components/AssumptionsInspector';
 import InstructorPanel from './components/InstructorPanel';
 import HubScreen from './components/hub/HubScreen';
 import AdminScreen from './components/admin/AdminScreen';
-import Leaderboard from './components/classroom/Leaderboard';
-import RoomCreator from './components/classroom/RoomCreator';
 
 // Game components
 import ScenarioBuilder from './components/instructor/ScenarioBuilder';
@@ -79,8 +77,8 @@ export default function App() {
   // Synchronizace store podle URL (router je zdroj pravdy).
   useEffect(() => {
     const { screen, scenarioParam, legacy } = route;
-    // Rozcestník, admin a leaderboard si vystačí samy (nepotřebují store sync ani auth).
-    if (screen === 'hub' || screen === 'leaderboard' || screen === 'admin') return;
+    // Rozcestník a admin si vystačí samy (nepotřebují store sync ani auth).
+    if (screen === 'hub' || screen === 'admin') return;
     // Učitelský režim vyžaduje přihlášení; jinak zůstaneme na rozcestníku.
     if (screen === AppMode.Instructor && auth.role !== 'teacher') return;
 
@@ -136,9 +134,6 @@ export default function App() {
     return () => clearTimeout(debounceRef.current);
   }, [scenario, setValidationErrors]);
 
-  // Živý žebříček třídy (veřejný odkaz, bez přihlášení)
-  if (route.screen === 'leaderboard') return <Leaderboard />;
-
   // Pokročilé / admin (Odborný + Učitelský režim)
   if (route.screen === 'admin') return <AdminScreen />;
 
@@ -161,9 +156,6 @@ export default function App() {
         <DisclaimerBanner />
         <Header />
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-5xl mx-auto px-4 pt-4">
-            <RoomCreator teacherName={auth.username ?? undefined} />
-          </div>
           <ScenarioBuilder />
         </main>
       </div>
